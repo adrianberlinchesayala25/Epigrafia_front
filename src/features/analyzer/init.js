@@ -1,5 +1,4 @@
-import { isRecordingSupported } from "../../scripts/audio.js";
-import { recordAudioBlob } from "./audioCapture.js";
+import { isRecordingSupported, startRecording } from "../../scripts/audio.js";
 import { analyzeAudioBlob, checkBackendHealth } from "./backendClient.js";
 import { getAnalyzerDom } from "./dom.js";
 import { createPermissionsController } from "./permissionsModal.js";
@@ -73,7 +72,7 @@ export function initAnalyzerPage() {
 
       setRecordingUi(dom, true);
       setStatus(dom, "Grabando... (3 segundos)");
-      const audioBlob = await recordAudioBlob(3);
+      const audioBlob = await startRecording(3);
       setStatus(dom, "Analizando audio con IA...");
       await sendAndRender(audioBlob);
       setStatus(dom, "Pulsa para analizar");
