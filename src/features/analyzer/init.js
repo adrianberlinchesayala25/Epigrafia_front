@@ -17,16 +17,18 @@ export function initAnalyzerPage() {
   let micPermissionGranted = false;
   let backendAvailable = false;
 
-  const ensureBackend = async () => {
+  const ensureBackend = async (showConnecting = true) => {
     try {
-      setStatus(dom, "Conectando con servidor...");
+      if (showConnecting) {
+        setStatus(dom, "Conectando con servidor...");
+      }
       const data = await checkBackendHealth();
       backendAvailable = data.status === "healthy";
       setStatus(dom, "Pulsa para analizar");
       return backendAvailable;
     } catch {
       backendAvailable = false;
-      setStatus(dom, "Servidor no disponible");
+      setStatus(dom, "Pulsa para analizar");
       return false;
     }
   };
@@ -41,7 +43,7 @@ export function initAnalyzerPage() {
     setStatus(dom, "Tu navegador no soporta grabación");
   }
 
-  ensureBackend();
+  ensureBackend(false);
 
   dom.recordBtn?.addEventListener("click", async () => {
     if (isRecording) {
@@ -64,10 +66,7 @@ export function initAnalyzerPage() {
 
       if (!backendAvailable) {
         setStatus(dom, "Conectando...");
-        const connected = await ensureBackend();
-        if (!connected) {
-          throw new Error("Servidor no disponible. Inicia el backend en Render o local.");
-        }
+        await ensureBackend();
       }
 
       setRecordingUi(dom, true);
@@ -95,10 +94,7 @@ export function initAnalyzerPage() {
     try {
       if (!backendAvailable) {
         setStatus(dom, "Conectando...");
-        const connected = await ensureBackend();
-        if (!connected) {
-          throw new Error("Servidor no disponible");
-        }
+        await ensureBackend();
       }
 
       setStatus(dom, "Analizando archivo...");
