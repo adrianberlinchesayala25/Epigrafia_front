@@ -38,6 +38,13 @@ export function initAnalyzerPage() {
     renderAnalysisResult(dom, result);
   };
 
+  const getErrorMessage = (error, fallback) => {
+    if (error instanceof Error && error.message) {
+      return error.message;
+    }
+    return fallback;
+  };
+
   if (!isRecordingSupported() && dom.recordBtn) {
     dom.recordBtn.disabled = true;
     setStatus(dom, "Tu navegador no soporta grabación");
@@ -76,7 +83,8 @@ export function initAnalyzerPage() {
       await sendAndRender(audioBlob);
       setStatus(dom, "Pulsa para analizar");
     } catch (error) {
-      setStatus(dom, error.message || "Error al grabar");
+      backendAvailable = false;
+      setStatus(dom, getErrorMessage(error, "Error al grabar"));
     } finally {
       setRecordingUi(dom, false);
       isRecording = false;
@@ -101,9 +109,10 @@ export function initAnalyzerPage() {
       await sendAndRender(file);
       setStatus(dom, "Pulsa para analizar");
     } catch (error) {
-      setStatus(dom, error.message || "Error al procesar");
+      backendAvailable = false;
+      setStatus(dom, getErrorMessage(error, "Error al procesar"));
+    } finally {
+      dom.audioFileInput.value = "";
     }
-
-    dom.audioFileInput.value = "";
   });
 }
